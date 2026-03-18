@@ -1,0 +1,362 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{eurosym}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{dateplot}
+
+\geometry{a4paper, margin=2cm, bottom=2.5cm, top=1.8cm}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% Colores
+\definecolor{naranja}{HTML}{E8751A}
+\definecolor{grisclaro}{HTML}{F5F5F5}
+\definecolor{gristexto}{HTML}{444444}
+\definecolor{verde}{HTML}{2E8B57}
+\definecolor{rojo}{HTML}{CC3333}
+\definecolor{azul}{HTML}{2B6CB0}
+\definecolor{azulclaro}{HTML}{63B3ED}
+\definecolor{amarillo}{HTML}{D69E2E}
+\definecolor{verdeclaro}{HTML}{68D391}
+
+% Pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gristexto}Delphos Predictive es una marca registrada de Mecainca S.L. Documento generado automáticamente a partir de datos de análisis. \thepage/\pageref{LastPage}}
+
+\fancypagestyle{portada}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\scriptsize\color{gristexto}Delphos Predictive es una marca registrada de Mecainca S.L. Documento generado automáticamente a partir de datos de análisis. \thepage/\pageref{LastPage}}
+}
+
+\begin{document}
+\thispagestyle{portada}
+
+% =============================================
+% ENCABEZADO
+% =============================================
+\begin{minipage}[c]{0.62\textwidth}
+  {\LARGE \bfseries \color{gristexto}Informe de Análisis Energético \par}
+  \vspace{5pt}
+  {\normalsize \color{gristexto}Fecha de emisión:\enspace {{{DATE}}} \par}
+  \vspace{2pt}
+  {\normalsize \color{gristexto}Emitido por:\enspace {{{TECH}}} \par}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.25\textwidth}
+  \raggedleft
+  \includegraphics[width=\linewidth,keepaspectratio]{{{{LOGO_FILE}}}}
+\end{minipage}
+
+\vspace{5pt}
+{\color{naranja}\rule{\linewidth}{2.5pt}}
+\vspace{10pt}
+
+% =============================================
+% DATOS DE IDENTIFICACIÓN
+% =============================================
+{\normalsize
+\begin{tabular}{@{}p{4.5cm} l@{}}
+  \textbf{\color{gristexto}Sala analizada:} & \color{gristexto}{{{SALA}}} \\[3pt]
+  \textbf{\color{gristexto}Compresor analizado:} & \color{gristexto}{{{COMPRESOR_ANALIZADO}}} \\[3pt]
+  \textbf{\color{gristexto}Compresor objetivo:} & \color{gristexto}{{{COMPRESOR_OBJETIVO}}} \\
+\end{tabular}
+}
+
+\vspace{10pt}
+
+% =============================================
+% RESULTADOS (izq) + DIAGNÓSTICO (der)
+% =============================================
+\begin{minipage}[t]{0.46\textwidth}
+{\normalsize \bfseries \color{gristexto}Resultados del Análisis}
+\vspace{4pt}
+
+\small
+\begin{tabular}{@{}l r@{}}
+\toprule
+\textbf{\color{gristexto}Indicador} & \textbf{\color{gristexto}Valor} \\
+\midrule
+{{{SUMMARY_ROWS}}}
+\bottomrule
+\end{tabular}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.50\textwidth}
+{\normalsize \bfseries \color{gristexto}Diagnóstico}
+\vspace{6pt}
+
+{\normalsize \color{gristexto}
+\textbf{Mejoría tras reemplazo:}\enspace {{{MEJORIA_REEMPLAZO}}}
+
+\vspace{4pt}
+\textbf{Desgaste del compresor:}\enspace {{{DESGASTE_COMPRESOR}}}
+
+\vspace{4pt}
+\textbf{SEC máx. Analizado:}\enspace {{{SEC_MAX_ANALIZADO}}} kWh/m³
+
+\vspace{4pt}
+\textbf{SEC máx. Objetivo:}\enspace {{{SEC_MAX_OBJETIVO}}} kWh/m³
+}
+\end{minipage}
+
+\vspace{10pt}
+
+% =============================================
+% OBSERVACIONES
+% =============================================
+{\normalsize \bfseries \color{gristexto}Observaciones}
+\vspace{4pt}
+
+{\normalsize \color{gristexto}
+{{{OBSERVACIONES}}}
+}
+
+\vspace{8pt}
+
+% =============================================
+% GLOSARIO
+% =============================================
+{\small \bfseries \color{gristexto}Glosario de indicadores}
+\vspace{2pt}
+
+{\footnotesize \color{gristexto}
+\begin{itemize}[nosep, leftmargin=1em, itemsep=1pt]
+  \item \textbf{SEC}: consumo energético específico (kWh/m³). Menor valor = mayor eficiencia.
+  \item \textbf{LOAD / IDLE / OFF}: porcentaje de tiempo en carga, vacío o apagado.
+  \item \textbf{Score}: índice de eficiencia comparativa (0--10). Inferior a 10 indica potencial de mejora.
+  \item \textbf{Wear (Desgaste)}: índice de desgaste del compresor (0--10). Inferior a 10 indica pérdida de rendimiento respecto a las especificaciones teóricas.
+  \item \textbf{ROI}: retorno de inversión. Superior a 1 indica ahorro mayor que la inversión.
+  \item \textbf{Payback}: años estimados para recuperar la inversión.
+\end{itemize}
+}
+
+\vspace{6pt}
+{\color{naranja}\rule{\linewidth}{2.5pt}}
+\vspace{6pt}
+
+% =============================================
+% DATOS EMPRESA + FIRMA
+% =============================================
+\begin{minipage}[t]{0.55\textwidth}
+  {\normalsize \bfseries \color{gristexto}Datos de la empresa\par}
+  \vspace{3pt}
+  {\small \color{gristexto}
+    {{{EMPRESA_NOMBRE}}} \par
+    \vspace{1pt}
+    {{{EMPRESA_DIRECCION}}} \par
+    \vspace{1pt}
+    {{{EMPRESA_CONTACTO}}} \par
+    \vspace{1pt}
+    {{{EMPRESA_HORARIO}}} \par
+  }
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \centering
+  {\normalsize \bfseries \color{gristexto}Firma\par}
+  \vspace{4pt}
+  \fbox{\begin{minipage}[c][2.8cm][c]{0.85\textwidth}\centering\color{grisclaro}\footnotesize\textit{}\end{minipage}}
+\end{minipage}
+
+\newpage
+
+% =============================================================================
+%   INFORME DETALLADO
+% =============================================================================
+
+
+{\Large \bfseries \color{gristexto}Informe Detallado}
+\vspace{4pt}
+
+{\color{naranja}\rule{\linewidth}{1.5pt}}
+\vspace{10pt}
+
+{\normalsize \color{gristexto}
+A continuación se presenta el análisis detallado del comportamiento energético del compresor
+\textbf{{{{COMPRESOR_ANALIZADO}}}} en comparación con el modelo de referencia \textbf{{{{COMPRESOR_OBJETIVO}}}}.
+Las gráficas muestran la evolución temporal del consumo específico de energía (SEC), los estados
+operativos, la potencia consumida y el coste por metro cúbico de aire producido.
+}
+
+\vspace{14pt}
+
+% =============================================
+% GRÁFICA 1: SEC Analizado vs Objetivo
+% =============================================
+{\normalsize \bfseries \color{gristexto}1. Consumo Específico de Energía (SEC)}
+\vspace{4pt}
+
+{\small \color{gristexto}
+Comparativa del SEC real del compresor analizado frente al SEC teórico del compresor objetivo.
+La diferencia entre ambas curvas representa el potencial de ahorro energético.
+}
+\vspace{6pt}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,
+  height=7cm,
+  xlabel={\small Timestamp},
+  ylabel={\small SEC (kWh/m³)},
+  xticklabel style={rotate=45, anchor=east, font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white, fill opacity=0.9, draw=grisclaro},
+  grid=major,
+  grid style={grisclaro},
+  axis line style={gristexto},
+  tick style={gristexto},
+  every axis label/.style={font=\small, color=gristexto},
+  line width=1pt,
+]
+{{{CHART_SEC}}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\vspace{14pt}
+
+% =============================================
+% GRÁFICA 2: Estados del compresor
+% =============================================
+{{{CHART_STATES_SECTION}}}
+
+
+
+% =============================================
+% GRÁFICA 3: Potencia consumida
+% =============================================
+{\normalsize \bfseries \color{gristexto}3. Potencia Consumida}
+\vspace{4pt}
+
+{\small \color{gristexto}
+Evolución de la potencia eléctrica consumida por el compresor a lo largo del periodo analizado.
+}
+\vspace{6pt}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,
+  height=7cm,
+  xlabel={\small Timestamp},
+  ylabel={\small Potencia (kW)},
+  xticklabel style={rotate=45, anchor=east, font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white, fill opacity=0.9, draw=grisclaro},
+  grid=major,
+  grid style={grisclaro},
+  axis line style={gristexto},
+  tick style={gristexto},
+  every axis label/.style={font=\small, color=gristexto},
+  line width=1pt,
+]
+{{{CHART_POWER}}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\vspace{16pt}
+
+% =============================================
+% GRÁFICA 4: Coste por m³
+% =============================================
+{\normalsize \bfseries \color{gristexto}4. Coste por m³ de Aire Producido}
+\vspace{4pt}
+
+{\small \color{gristexto}
+Comparativa del coste económico por metro cúbico de aire entre el compresor analizado y el objetivo.
+}
+\vspace{6pt}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth,
+  height=7cm,
+  xlabel={\small Timestamp},
+  ylabel={\small Coste (\euro{}/m³)},
+  xticklabel style={rotate=45, anchor=east, font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white, fill opacity=0.9, draw=grisclaro},
+  grid=major,
+  grid style={grisclaro},
+  axis line style={gristexto},
+  tick style={gristexto},
+  every axis label/.style={font=\small, color=gristexto},
+  line width=1pt,
+]
+{{{CHART_COST}}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+
+
+% =============================================
+% TABLA DE REGISTROS
+% =============================================
+{\normalsize \bfseries \color{gristexto}5. Registros Detallados}
+\vspace{4pt}
+
+{\small \color{gristexto}
+Últimos registros del periodo analizado.
+}
+\vspace{6pt}
+
+\begin{table}[h!]
+\centering
+\scriptsize
+\begin{tabular}{llllll}
+\toprule
+\textbf{Timestamp} & \textbf{Potencia (kW)} & \textbf{Caudal (m³/min)} & \textbf{Estado} & \textbf{SEC (kWh/m³)} & \textbf{Euro/m³} \\
+\midrule
+{{{TABLE_ROWS}}}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{10pt}
+
+% =============================================
+% TABLA RESUMEN ESTADOS
+% =============================================
+{\normalsize \bfseries \color{gristexto}6. Distribución de Estados Operativos}
+\vspace{4pt}
+
+{\small \color{gristexto}
+{{{STATES_DESCRIPTION}}}
+}
+\vspace{6pt}
+
+\begin{center}
+\small
+\begin{tabular}{l r}
+\toprule
+\textbf{\color{gristexto}Estado} & \textbf{\color{gristexto}Porcentaje} \\
+\midrule
+{{{STATES_SUMMARY_ROWS}}}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

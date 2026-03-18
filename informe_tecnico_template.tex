@@ -1,0 +1,476 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{enumitem}
+\usepackage{eurosym}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{a4paper, margin=2.5cm, bottom=2.5cm, top=2cm}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Colores
+\definecolor{naranja}{HTML}{E8751A}
+\definecolor{grisclaro}{HTML}{F5F5F5}
+\definecolor{gristexto}{HTML}{444444}
+\definecolor{verde}{HTML}{2E8B57}
+\definecolor{rojo}{HTML}{CC3333}
+\definecolor{azul}{HTML}{2B6CB0}
+\definecolor{azulclaro}{HTML}{63B3ED}
+
+% Pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\scriptsize\color{gristexto}Delphos Predictive es una marca registrada de Mecainca S.L. Documento generado automáticamente. \thepage/\pageref{LastPage}}
+
+\begin{document}
+
+% =============================================
+% PORTADA
+% =============================================
+\begin{minipage}[c]{0.62\textwidth}
+  {\LARGE \bfseries \color{gristexto}Informe Técnico de Metodología \par}
+  \vspace{4pt}
+  {\Large \color{gristexto}Análisis de Eficiencia en Compresores \par}
+  \vspace{8pt}
+  {\normalsize \color{gristexto}Fecha de emisión:\enspace {{{DATE}}} \par}
+  \vspace{2pt}
+  {\normalsize \color{gristexto}Emitido por:\enspace {{{TECH}}} \par}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.25\textwidth}
+  \raggedleft
+  \includegraphics[width=\linewidth,keepaspectratio]{{{{LOGO_FILE}}}}
+\end{minipage}
+
+\vspace{5pt}
+{\color{naranja}\rule{\linewidth}{2.5pt}}
+\vspace{10pt}
+
+{\normalsize
+\begin{tabular}{@{}p{4.5cm} l@{}}
+  \textbf{\color{gristexto}Sala analizada:} & \color{gristexto}{{{SALA}}} \\[3pt]
+  \textbf{\color{gristexto}Compresor analizado:} & \color{gristexto}{{{COMPRESOR_ANALIZADO}}} ({{{TIPO_ANALIZADO}}}) \\[3pt]
+  \textbf{\color{gristexto}Compresor objetivo:} & \color{gristexto}{{{COMPRESOR_OBJETIVO}}} ({{{TIPO_OBJETIVO}}}) \\[3pt]
+  \textbf{\color{gristexto}Registros procesados:} & \color{gristexto}{{{NUM_REGISTROS}}} \\[3pt]
+  \textbf{\color{gristexto}Precio energía:} & \color{gristexto}{{{PRECIO_KWH}}} \euro{}/kWh \\
+\end{tabular}
+}
+
+\newpage
+
+% =============================================
+% ÍNDICE
+% =============================================
+\tableofcontents
+
+\newpage
+
+% =============================================
+% 1. INTRODUCCIÓN
+% =============================================
+\section{Introducción}
+
+Este documento describe la metodología matemática empleada por la herramienta de análisis
+energético \textbf{Delphos Predictive} para evaluar la eficiencia de compresores industriales
+de aire comprimido.
+
+El objetivo del análisis es cuantificar el rendimiento energético del compresor analizado,
+compararlo con un compresor de referencia (objetivo) y estimar el impacto económico de una
+posible sustitución. La herramienta opera con datos reales de potencia eléctrica y caudal
+del sistema, recogidos típicamente durante periodos de 2 a 4 semanas.
+
+% =============================================
+% 2. DATOS DE ENTRADA
+% =============================================
+\section{Datos de entrada y configuración}
+
+\subsection{Datos requeridos}
+
+La herramienta acepta cuatro configuraciones según la instrumentación disponible:
+
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Potencia y caudal} (caso óptimo): se dispone de $P$ (kW) y $Q$ (m³/min).
+  \item \textbf{Corriente y caudal}: se calcula la potencia como:
+  \begin{equation}
+    P = \sqrt{3} \cdot V \cdot I \cdot \cos(\varphi)
+  \end{equation}
+  donde $V = 400$ V (tensión trifásica de línea) e $I$ es la corriente medida.
+  \item \textbf{Solo potencia}: se requiere introducir manualmente el caudal operativo.
+  \item \textbf{Solo corriente}: se requiere factor de potencia y caudal manual.
+\end{enumerate}
+
+\subsection{Sistema de valores base}
+
+Cuando un dato no está disponible, se emplea un valor por defecto:
+
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Parámetro} & \textbf{Valor base} & \textbf{Condición} \\
+\midrule
+Tensión & 400 V (trifásica) & Si no se especifica \\
+Factor de potencia & {{{FDP}}} & Si no se especifica \\
+Caudal operativo & Según curva o manual & Si no hay sensor \\
+Potencia en vacío (T/N) & $0.3 \times P_{\text{carga}}$ & Si no se especifica \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =============================================
+% 3. IDENTIFICACIÓN DE ESTADOS
+% =============================================
+\section{Identificación de estados operativos}
+
+\subsection{Compresores Todo/Nada (ONOFF)}
+
+Para compresores de velocidad fija, se identifican tres estados: \textbf{OFF}, \textbf{IDLE}
+(vacío) y \textbf{LOAD} (carga). El procedimiento es:
+
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Filtrado OFF}: toda potencia inferior al 10\% de la potencia nominal de carga
+  se clasifica como OFF:
+  \begin{equation}
+    P_i \leq 0.10 \cdot P_{\text{load}} \implies \text{estado}_i = \text{OFF}
+  \end{equation}
+
+  \item \textbf{Clustering k-means} ($k=2$): sobre las potencias restantes se ejecuta un
+  algoritmo k-means con centros iniciales en $P_{\text{idle}}$ y $P_{\text{load}}$ (valores
+  teóricos del fabricante). Tras $n=10$ iteraciones, se obtienen dos centroides $c_1 < c_2$:
+  \begin{equation}
+    c_j^{(t+1)} = \frac{1}{|S_j^{(t)}|} \sum_{P_i \in S_j^{(t)}} P_i
+  \end{equation}
+
+  \item \textbf{Asignación}: cada muestra se asigna al centroide más cercano:
+  \begin{equation}
+    \text{estado}_i = \begin{cases}
+      \text{IDLE} & \text{si } |P_i - c_1| \leq |P_i - c_2| \\
+      \text{LOAD} & \text{en caso contrario}
+    \end{cases}
+  \end{equation}
+\end{enumerate}
+
+\subsection{Compresores con variador de frecuencia (VSD)}
+
+Los compresores VSD presentan potencia continua. Los estados se simplifican a:
+
+\begin{equation}
+  \text{estado}_i = \begin{cases}
+    \text{OFF} & \text{si } P_i \leq P_{\text{umbral}} \\
+    \text{ON} & \text{en caso contrario}
+  \end{cases}
+\end{equation}
+
+donde $P_{\text{umbral}}$ es un valor configurable (por defecto 5~kW).
+
+% =============================================
+% 4. REPARTO DE CAUDAL
+% =============================================
+\section{Reparto de caudal en sistemas multi-compresor}
+
+Cuando varios compresores operan simultáneamente, el caudal individual se estima proporcionalmente
+a la potencia consumida:
+
+\begin{equation}
+  Q_i = Q_{\text{total}} \cdot \frac{P_i}{\displaystyle\sum_{j \in \text{carga}} P_j}
+  \label{eq:reparto}
+\end{equation}
+
+donde la suma del denominador incluye únicamente los compresores en estado de carga
+(LOAD para T/N, ON para VSD). Si solo un compresor está en carga, $Q_i = Q_{\text{total}}$.
+
+% =============================================
+% 5. CÁLCULO DE RENDIMIENTO
+% =============================================
+\section{Cálculo del rendimiento energético}
+
+\subsection{Consumo específico de energía (SEC)}
+
+El SEC se calcula para cada registro donde el compresor está en carga:
+
+\begin{equation}
+  \text{SEC}_i = \frac{P_i}{Q_i} \quad \left[\frac{\text{kWh}}{\text{m}^3}\right]
+  \label{eq:sec}
+\end{equation}
+
+\subsection{SEC del compresor objetivo}
+
+Para comparar, se calcula el SEC que tendría el compresor objetivo en las mismas condiciones:
+
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Objetivo ONOFF}: $P_{\text{obj}} = P_{\text{load,obj}}$ (potencia constante).
+  \item \textbf{Objetivo VSD}: $P_{\text{obj}} = f(Q_i)$ mediante interpolación lineal en la curva del fabricante.
+\end{itemize}
+
+\begin{equation}
+  \text{SEC}_{\text{obj},i} = \frac{P_{\text{obj},i}}{Q_i}
+  \label{eq:sec_obj}
+\end{equation}
+
+\subsection{Score de eficiencia}
+
+\begin{equation}
+  \text{Score}_i = \min\left(10,\; 10 \cdot \frac{\text{SEC}_{\text{obj},i}}{\text{SEC}_i}\right)
+  \label{eq:score}
+\end{equation}
+
+Un score de 10 indica rendimiento igual o superior al objetivo.
+
+\subsection{Índice de desgaste (Wear)}
+
+{{{WEAR_SECTION}}}
+
+Un wear de 10 indica que el compresor opera conforme a sus especificaciones originales.
+
+% =============================================
+% 6. CONVERSIÓN ECONÓMICA
+% =============================================
+\section{Conversión a coste energético}
+
+\subsection{Coste por metro cúbico}
+
+\begin{equation}
+  \text{Coste}_i = \text{SEC}_i \times P_{\text{precio}} \quad \left[\frac{\text{\euro{}}}{\text{m}^3}\right]
+  \label{eq:coste}
+\end{equation}
+
+donde $P_{\text{precio}} = {{{PRECIO_KWH}}}$ \euro{}/kWh.
+
+\subsection{Coste anual estimado}
+
+\begin{equation}
+  C_{\text{anual}} = \overline{C_{\text{registro}}} \times 8760
+  \label{eq:anual}
+\end{equation}
+
+\subsection{Ahorro estimado}
+
+\begin{equation}
+  \text{Ahorro}_{\text{anual}} = C_{\text{anual,real}} - C_{\text{anual,objetivo}}
+  \label{eq:ahorro}
+\end{equation}
+
+% =============================================
+% 7. ROI
+% =============================================
+\section{Retorno de inversión}
+
+\begin{equation}
+  \text{ROI} = \frac{\text{Ahorro}_{\text{anual}}}{\text{Coste}_{\text{compresor}}} \qquad
+  \text{Payback} = \frac{\text{Coste}_{\text{compresor}}}{\text{Ahorro}_{\text{anual}}} \; [\text{años}]
+\end{equation}
+
+{{{ROI_VALUES}}}
+
+% =============================================
+% 8. EJEMPLO PASO A PASO
+% =============================================
+\section{Ejemplo de cálculo con datos reales}
+
+A continuación se desarrolla paso a paso el cálculo completo para una selección de registros
+reales extraídos del análisis. Esto permite verificar la metodología aplicada.
+
+\subsection{Registros seleccionados}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r r l}
+\toprule
+\textbf{Timestamp} & \textbf{P (kW)} & \textbf{Q total (m³/min)} & \textbf{Estado} \\
+\midrule
+{{{EXAMPLE_RAW_ROWS}}}
+\bottomrule
+\end{tabular}
+\caption{Registros de entrada seleccionados}
+\end{table}
+
+\subsection{Paso 1: Reparto de caudal}
+
+{{{EXAMPLE_FLOW_TEXT}}}
+
+\subsection{Paso 2: Cálculo del SEC}
+
+Para cada registro en carga se aplica la ecuación~\ref{eq:sec}:
+
+{{{EXAMPLE_SEC_TEXT}}}
+
+\subsection{Paso 3: SEC objetivo y Score}
+
+Se calcula la potencia que consumiría el compresor objetivo para el mismo caudal,
+y se obtiene el SEC objetivo y el score:
+
+{{{EXAMPLE_SCORE_TEXT}}}
+
+\subsection{Paso 4: Coste energético}
+
+\begin{equation*}
+  \text{Coste}_i = \text{SEC}_i \times {{{PRECIO_KWH}}} \quad [\text{\euro{}/m}^3]
+\end{equation*}
+
+{{{EXAMPLE_COST_TEXT}}}
+
+\subsection{Resultado del ejemplo}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+\textbf{Timestamp} & \textbf{SEC} & \textbf{SEC obj.} & \textbf{Score} & \textbf{\euro{}/m³} & \textbf{\euro{}/m³ obj.} \\
+\midrule
+{{{EXAMPLE_RESULT_ROWS}}}
+\bottomrule
+\end{tabular}
+\caption{Resultados calculados paso a paso}
+\end{table}
+
+% =============================================
+% 9. MUESTRA DE DATOS COMPLETA
+% =============================================
+\section{Muestra de datos del análisis}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{l r r l r r r}
+\toprule
+\textbf{Timestamp} & \textbf{P (kW)} & \textbf{Q (m³/min)} & \textbf{Estado} & \textbf{SEC} & \textbf{SEC obj.} & \textbf{Score} \\
+\midrule
+{{{TABLE_ROWS}}}
+\bottomrule
+\end{tabular}
+\caption{Últimos registros del análisis}
+\end{table}
+
+% =============================================
+% 10. RESULTADOS AGREGADOS
+% =============================================
+\section{Resultados agregados}
+
+\begin{center}
+\small
+\begin{tabular}{l r}
+\toprule
+\textbf{Indicador} & \textbf{Valor} \\
+\midrule
+{{{SUMMARY_ROWS}}}
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =============================================
+% 11. GRÁFICAS
+% =============================================
+\section{Visualización de resultados}
+
+\subsection{Consumo Específico: Analizado vs Objetivo}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=7cm,
+  xlabel={\small Registro}, ylabel={\small SEC (kWh/m³)},
+  xticklabel style={rotate=45, anchor=east, font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white, fill opacity=0.9},
+  grid=major, grid style={grisclaro},
+  axis line style={gristexto}, tick style={gristexto},
+  every axis label/.style={font=\small, color=gristexto},
+  line width=1pt,
+]
+{{{CHART_SEC}}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Estados operativos}
+
+{{{CHART_STATES_SECTION}}}
+
+\subsection{Potencia consumida}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=7cm,
+  xlabel={\small Registro}, ylabel={\small Potencia (kW)},
+  xticklabel style={rotate=45, anchor=east, font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white, fill opacity=0.9},
+  grid=major, grid style={grisclaro},
+  axis line style={gristexto}, tick style={gristexto},
+  every axis label/.style={font=\small, color=gristexto},
+  line width=1pt,
+]
+{{{CHART_POWER}}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Coste por m³}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=7cm,
+  xlabel={\small Registro}, ylabel={\small Coste (\euro{}/m³)},
+  xticklabel style={rotate=45, anchor=east, font=\scriptsize},
+  yticklabel style={font=\scriptsize},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, fill=white, fill opacity=0.9},
+  grid=major, grid style={grisclaro},
+  axis line style={gristexto}, tick style={gristexto},
+  every axis label/.style={font=\small, color=gristexto},
+  line width=1pt,
+]
+{{{CHART_COST}}}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\vspace{10pt}
+{\color{naranja}\rule{\linewidth}{2.5pt}}
+\vspace{6pt}
+
+\begin{minipage}[t]{0.55\textwidth}
+  {\normalsize \bfseries \color{gristexto}Datos de la empresa\par}
+  \vspace{3pt}
+  {\small \color{gristexto}
+    Delphos Predictive --- Mecainca S.L. \par
+    \vspace{1pt}
+    Polígono Industrial Güímar, España \par
+    \vspace{1pt}
+    info@delphospredictive.es | +34 611 937 056 \par
+    \vspace{1pt}
+    L-V 8:00 - 16:00 \par
+  }
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.38\textwidth}
+  \centering
+  {\normalsize \bfseries \color{gristexto}Firma\par}
+  \vspace{4pt}
+  \fbox{\begin{minipage}[c][2.5cm][c]{0.85\textwidth}\centering\color{grisclaro}\footnotesize\textit{}\end{minipage}}
+\end{minipage}
+
+\end{document}

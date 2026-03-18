@@ -1,0 +1,19 @@
+{
+  "uploadedAt": "2026-03-17T15:31:12.607Z",
+  "pdfFile": "informe_1773760674625.pdf",
+  "jsonFile": "resultados_analisis.json",
+  "saved": [
+    {
+      "field": "informe",
+      "fileName": "informe_1773760674625.pdf",
+      "bytes": 112489,
+      "path": "C:\\Users\\delph\\proyectos_backend\\eficiencia_compresores\\uploads\\informe_1773760674625.pdf"
+    },
+    {
+      "field": "resultado_analisis",
+      "fileName": "resultados_analisis.json",
+      "bytes": 9092362,
+      "path": "C:\\Users\\delph\\proyectos_backend\\eficiencia_compresores\\uploads\\resultados_analisis.json"
+    }
+  ]
+}
