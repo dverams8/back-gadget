@@ -442,9 +442,9 @@ function processData(rows, webConfig, analizadoIndex) {
 // ------------------------------------------------------------
 // PIPELINE PRINCIPAL
 // ------------------------------------------------------------
-async function runPipeline(medidorIds, compresorId, perifericoId, linkEntradaId) {
+async function runPipeline(medidorIds, compresorId, perifericoId, linkEntradaId, webConfigOverride = null) {
     try {
-        const webConfig = getWebInput();
+        const webConfig = webConfigOverride || getWebInput();
         const dataset = await getDataset(medidorIds, perifericoId, linkEntradaId);
         const { data, keyToId } = dataset;
 

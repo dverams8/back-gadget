@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { runPipeline } = require('./compressorToolMysql');
 
 const app = express();
 
@@ -80,6 +81,70 @@ app.get('/api/latest', (req, res) => {
     return res.json({ ok: true, latest: withUrls });
   } catch (err) {
     return res.status(500).json({ ok: false, error: `No se pudo leer metadata de ultima carga: ${err.message}` });
+  }
+});
+
+function isNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function validateCalculoPayload(body) {
+  const errors = [];
+  const ids = body?.ids || {};
+
+  if (!Array.isArray(ids.medidorIds) || ids.medidorIds.length === 0) {
+    errors.push('ids.medidorIds debe ser un array con al menos un id.');
+  }
+  if (!Number.isInteger(ids.compresorId)) {
+    errors.push('ids.compresorId es obligatorio y debe ser entero.');
+  }
+  if (!Number.isInteger(ids.perifericoId)) {
+    errors.push('ids.perifericoId es obligatorio y debe ser entero.');
+  }
+  if (!Number.isInteger(ids.linkEntradaId)) {
+    errors.push('ids.linkEntradaId es obligatorio y debe ser entero.');
+  }
+
+  if (!isNumber(body?.energy?.price_kwh)) {
+    errors.push('energy.price_kwh es obligatorio y debe ser numérico.');
+  }
+  if (!body?.analizado?.tipo || !body?.objetivo?.tipo) {
+    errors.push('analizado.tipo y objetivo.tipo son obligatorios.');
+  }
+
+  return errors;
+}
+
+app.post('/calcular', async (req, res) => {
+  const body = req.body || {};
+  const validationErrors = validateCalculoPayload(body);
+
+  if (validationErrors.length > 0) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Payload inválido para cálculo.',
+      details: validationErrors
+    });
+  }
+
+  const ids = body.ids;
+
+  try {
+    const result = await runPipeline(
+      ids.medidorIds,
+      ids.compresorId,
+      ids.perifericoId,
+      ids.linkEntradaId,
+      body
+    );
+
+    if (!result) {
+      return res.status(404).json({ ok: false, error: 'No se obtuvieron datos para el rango consultado.' });
+    }
+
+    return res.json({ ok: true, result });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || 'Error interno en cálculo.' });
   }
 });
 
